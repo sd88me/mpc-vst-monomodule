@@ -22,14 +22,14 @@ fi
 [ -f "$MV/tools/release.py" ] || { echo "need an mpc-vst-plugins checkout (-m or MPC_VST)" >&2; exit 1; }
 [ -f "$OS" ] || { echo "OS file not found: $OS" >&2; exit 1; }
 ONE="sd88me - VST - Monomodule One"; FX="sd88me - VST - Monomodule FX"
-for f in "$ROOT/vst/build/monomodule_one.so" "$ROOT/vst/build/monomodule_fx.so" \
+for f in "$ROOT/vst/build/monomodule_one.so" "$ROOT/vst/fx/build/monomodule_fx.so" \
          "$ROOT/vst/build/skin/$ONE" "$ROOT/vst/fx/build/skin/$FX" \
          "$ROOT/vst/build/pluginlist-entry.xml" "$ROOT/vst/fx/build/pluginlist-entry.xml"; do
   [ -e "$f" ] || { echo "missing: $f -- run release/build_from_os.sh first" >&2; exit 1; }
 done
 
-for so in monomodule_one monomodule_fx; do   # a .so built before the portable layout still looks in /sdcard/vst and finds no OS file
-  grep -qa "/proc/self/maps" "$ROOT/vst/build/$so.so" || { echo "$so.so is stale (no plugin-dir lookup): re-run release/build_from_os.sh" >&2; exit 1; }
+for so in vst/build/monomodule_one vst/fx/build/monomodule_fx; do   # a .so built before the portable layout still looks in /sdcard/vst and finds no OS file
+  grep -qa "/proc/self/maps" "$ROOT/$so.so" || { echo "${so##*/}.so is stale (no plugin-dir lookup): re-run release/build_from_os.sh" >&2; exit 1; }
 done
 
 TOP="Monomodule-$VERSION-mpc-armv7"
@@ -44,7 +44,7 @@ common=(--version "$VERSION" --repo sd88me/mpc-vst-monomodule --license "AGPL-3.
 python3 "$MV/tools/release.py" --so "$ROOT/vst/build/monomodule_one.so" --skin "$ROOT/vst/build/skin/$ONE" \
   --entry "$ROOT/vst/build/pluginlist-entry.xml" --id monomodule-one --extra "$OSDIR:monomodule" \
   --user-data monomodule/dumps --about "Monomachine engine as an instrument. " "${common[@]}"
-python3 "$MV/tools/release.py" --so "$ROOT/vst/build/monomodule_fx.so" --skin "$ROOT/vst/fx/build/skin/$FX" \
+python3 "$MV/tools/release.py" --so "$ROOT/vst/fx/build/monomodule_fx.so" --skin "$ROOT/vst/fx/build/skin/$FX" \
   --entry "$ROOT/vst/fx/build/pluginlist-entry.xml" --id monomodule-fx --extra "$OSDIR:monomodule" \
   --about "Monomachine engine as an audio effect. " "${common[@]}"
 for z in "$STAGE"/pkg/*.zip; do python3 -c "import zipfile,sys; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "$z" "$STAGE/x"; done
